@@ -147,16 +147,17 @@ final class HtmlPrinterTest extends FunSuite:
     assertEquals(obtained = TestPrinter.print(sample), expected)
 
   test("print hands a divider to the application"):
-    val sample = message(title = "")(divider(), divider(gutter = gutter.large))
-    val expected = """<title></title><body><hr gutter="Medium"><hr gutter="Large"></body>"""
+    val sample = message(title = "")(divider(), divider(gutter = gutter.large), text("Below"))
+    val expected = """<title></title><body><hr gutter="Medium"><hr gutter="Large"><span>Below</span></body>"""
     assertEquals(obtained = TestPrinter.print(sample), expected)
 
   test("print hands the items of a list to the application"):
-    val sample = message(title = "")(list(gutter = gutter.small)(text("One"), strong(unescaped)), list())
+    val sample = message(title = "")(list(gutter = gutter.small)(text("One"), strong(unescaped)), list(), text("Below"))
     val expected =
       "<title></title><body>" +
         s"""<ul gutter="Small"><li><span>One</span></li><li><strong>$escaped</strong></li></ul>""" +
         """<ul gutter="Medium"></ul>""" +
+        "<span>Below</span>" +
         "</body>"
     assertEquals(obtained = TestPrinter.print(sample), expected)
 
@@ -177,14 +178,35 @@ final class HtmlPrinterTest extends FunSuite:
     assertEquals(obtained = TestPrinter.print(sample), expected)
 
   test("print hands the label and the text of a quote to the application, escaped, its line breaks kept"):
-    val sample = message(title = "")(quote(label = unescaped)(plain(s"$unescaped\r\nsecond\n"), secret("third")))
+    val sample = message(title = "")(
+      quote(label = unescaped)(plain(s"$unescaped\r\nsecond\n"), secret("third")),
+      text("Below")
+    )
     val expected =
       "<title></title><body>" +
         s"""<blockquote label="$escaped" gutter="Medium">$escaped<br>second<br>third</blockquote>""" +
+        "<span>Below</span>" +
         "</body>"
     assertEquals(obtained = TestPrinter.print(sample), expected)
 
   test("print hands the caption and the value of a code to the application, escaped and in full"):
-    val sample = message(title = "")(code(caption = unescaped, gutter = gutter.large)(unescaped))
-    val expected = s"""<title></title><body><code caption="$escaped" gutter="Large">$escaped</code></body>"""
+    val sample = message(title = "")(code(caption = unescaped, gutter = gutter.large)(unescaped), text("Below"))
+    val expected =
+      s"""<title></title><body><code caption="$escaped" gutter="Large">$escaped</code><span>Below</span></body>"""
+    assertEquals(obtained = TestPrinter.print(sample), expected)
+
+  test("print hands no gutter to the last child of a container and to list items"):
+    val sample = message(
+      title = "",
+      footer = List(paragraph("Footer"))
+    )(section(paragraph("One"), paragraph("Two")), list(paragraph("Item")))
+    val expected =
+      "<title></title><body>" +
+        """<section gutter="Large">""" +
+        """<p variant="Default" gutter="Medium"><span>One</span></p>""" +
+        """<p variant="Default" gutter="None"><span>Two</span></p>""" +
+        "</section>" +
+        """<ul gutter="None"><li><p variant="Default" gutter="None"><span>Item</span></p></li></ul>""" +
+        "</body>" +
+        """<footer><p variant="Default" gutter="None"><span>Footer</span></p></footer>"""
     assertEquals(obtained = TestPrinter.print(sample), expected)

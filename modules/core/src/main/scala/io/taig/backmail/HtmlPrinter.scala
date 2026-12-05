@@ -7,7 +7,8 @@ import io.taig.backmail.Template.Inline
   *
   * Every `String` that `print` hands to the abstract methods is ready to be placed into HTML as it is: `content` is the
   * HTML of an element's children, all other values are escaped, safe to use in text and in quoted attributes. Secrets
-  * are printed in full.
+  * are printed in full. Each block receives the gutter that `Spacing` resolves for it, so the last block of a container
+  * and the items of a list receive none.
   */
 abstract class HtmlPrinter extends Printer:
   final override def print(email: Message): String =
@@ -15,8 +16,8 @@ abstract class HtmlPrinter extends Printer:
       escape(email.title),
       email.summary.map(escape),
       email.label.map(escape),
-      printTemplates(email.body),
-      Option.when(email.footer.nonEmpty)(printTemplates(email.footer))
+      printTemplates(Spacing.resolve(email.body)),
+      Option.when(email.footer.nonEmpty)(printTemplates(Spacing.resolve(email.footer)))
     )
 
   /** @param label

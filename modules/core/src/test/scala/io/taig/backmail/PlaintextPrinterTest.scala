@@ -160,6 +160,33 @@ final class PlaintextPrinterTest extends FunSuite:
 
     assertEquals(obtained = PlaintextPrinter.print(sample), expected)
 
+  test("print does not add the gutter of the last child to the gutter of its section"):
+    val sample = message(title = "")(section(paragraph("One")), paragraph("Two"))
+    assertEquals(obtained = PlaintextPrinter.print(sample), "One\n\n\nTwo")
+
+  test("print keeps the gutter of the last child out of an alert"):
+    val sample = message(title = "")(alert(paragraph("Inside")), paragraph("Below"))
+
+    val expected =
+      """***
+        |Inside
+        |***
+        |Below""".stripMargin
+
+    assertEquals(obtained = PlaintextPrinter.print(sample), expected)
+
+  test("print keeps the gutter of the last child out of a button"):
+    val sample = message(title = "")(button(href = attr("https://example.com"))(paragraph("Confirm")))
+    assertEquals(obtained = PlaintextPrinter.print(sample), "Confirm: https://example.com")
+
+  test("print starts the next block on a new line when there is no gutter"):
+    val sample = message(title = "")(paragraph(gutter = gutter.none)("One"), paragraph("Two"))
+    assertEquals(obtained = PlaintextPrinter.print(sample), "One\nTwo")
+
+  test("print puts a block on a line of its own after text, and lets text flow"):
+    val sample = message(title = "")(section(text("One"), strong(" Two"), paragraph("Three"), text("Four")))
+    assertEquals(obtained = PlaintextPrinter.print(sample), "One Two\nThree\n\nFour")
+
   test("print leaves the blank lines of a list item empty"):
     val sample = message(title = "")(list(section(paragraph("First"), paragraph("Second")), text("Next")))
 

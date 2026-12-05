@@ -60,7 +60,7 @@ The `label` is a short line shown above the title, and the `footer` holds the te
 | Strong | `strong("important")` | the text |
 | Text | `text("…")` | the text |
 
-All block elements take a `gutter`, the space below them. A code is secret, so the debug printer masks it, unless it is marked plain with `code(caption = "Your order", plain = true)("A-42")`. A quote keeps its line breaks.
+All block elements take a `gutter`, the space between them and whatever follows them in the same container. The last element of a container has none, so the container's own gutter takes over, and neither do the items of a list. In plaintext, every block starts and ends its own line, and a gutter of `none` is a line break. A code is secret, so the debug printer masks it, unless it is marked plain with `code(caption = "Your order", plain = true)("A-42")`. A quote keeps its line breaks.
 
 ### Print as plaintext
 
@@ -130,7 +130,7 @@ Now this is where things get interesting:
 2. Create a template that includes each element you use, such as a headline, a button and paragraphs of text
 3. Use the generated HTML to implement a printer on top of `HtmlPrinter`
 
-`HtmlPrinter` walks the message and escapes its values, in text as well as in attributes such as `href`. Your printer supplies the page around the content and the markup of each element. A list hands you the HTML of each item, definitions the label and the value of each, and a quote its text with its line breaks replaced by `<br>`. The page receives the label and the footer as well, and `footer` is `None` when the message has none. Everything it receives can be placed into your HTML as it is, so don't escape it again. Secrets are printed in full. Note that an `href` is escaped, but its URL scheme is not checked.
+`HtmlPrinter` walks the message and escapes its values, in text as well as in attributes such as `href`. Your printer supplies the page around the content and the markup of each element. A list hands you the HTML of each item, definitions the label and the value of each, and a quote its text with its line breaks replaced by `<br>`. The page receives the label and the footer as well, and `footer` is `None` when the message has none. Each element receives its gutter already resolved, `None` for the last one in a container, so a bottom margin never adds up with the margin of its parent. Everything it receives can be placed into your HTML as it is, so don't escape it again. Secrets are printed in full. Note that an `href` is escaped, but its URL scheme is not checked.
 
 ```scala
 import io.taig.backmail.*
