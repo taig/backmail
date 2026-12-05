@@ -108,7 +108,8 @@ final class HtmlPrinterTest extends FunSuite:
     assertEquals(obtained = TestPrinter.print(sample), expected)
 
   test("print hands a secret title, summary and label to the page in full, escaped"):
-    val sample = message(title = secret(unescaped), summary = Some(secret(unescaped)), label = Some(secret(unescaped)))()
+    val sample =
+      message(title = secret(unescaped), summary = Some(secret(unescaped)), label = Some(secret(unescaped)))()
     val expected = s"<title>$escaped</title><summary>$escaped</summary><label>$escaped</label><body></body>"
     assertEquals(obtained = TestPrinter.print(sample), expected)
 

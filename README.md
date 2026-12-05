@@ -96,7 +96,7 @@ You receive this email because you signed up.
 
 ### Print as debug message
 
-Print the email as a plaintext message with hidden secret values so it is safe to log.
+Print the email as a plaintext message with hidden secret values so it is safe to log. Every secret becomes `******`, whatever its length, so the log tells neither a secret nor how long it is.
 
 ```scala
 import io.taig.backmail.*
