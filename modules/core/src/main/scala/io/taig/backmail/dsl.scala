@@ -74,8 +74,6 @@ object dsl:
         variant: Template.Block.Element.Paragraph.Variant = paragraph.variant.default
     )(children: Template*): Template.Block =
       block(element = Template.Block.Element.Paragraph(variant), gutter)(children*)
-    def apply(truncated: Boolean)(children: Template*): Template.Block =
-      paragraph(gutter = gutter.medium(enabled = !truncated))(children*)
     def apply(children: Template*): Template.Block = paragraph()(children*)
 
     object variant:
@@ -88,9 +86,7 @@ object dsl:
   object section:
     def apply(gutter: Template.Block.Gutter = gutter.large)(children: Template*): Template.Block =
       block(element = Template.Block.Element.Section, gutter)(children*)
-    def apply(truncated: Boolean)(children: Template*): Template.Block =
-      section(gutter = gutter.large(enabled = !truncated))(children*)
-    def apply(children: Template*): Template.Block = section(truncated = false)(children*)
+    def apply(children: Template*): Template.Block = section()(children*)
 
   def strong(values: Value*): Template.Inline = `inline`(element = Template.Inline.Element.Strong)(values*)
   def strong(value: String): Template.Inline = strong(Value.Plain(value))
