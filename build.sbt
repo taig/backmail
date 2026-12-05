@@ -2,7 +2,7 @@ import sbtcrossproject.CrossProject
 
 val Version = new {
   val MUnit = "1.3.6"
-  val Scala = "3.3.7"
+  val Scala = "3.3.9"
 }
 
 def module(identifier: Option[String]): CrossProject = {
