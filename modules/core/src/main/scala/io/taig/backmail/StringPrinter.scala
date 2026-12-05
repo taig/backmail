@@ -9,7 +9,7 @@ import scala.annotation.targetName
 abstract class StringPrinter extends Printer:
   /** The label and the title, then the body, then the footer, set apart by a rule */
   override def print(email: Message): String =
-    val header = (email.label.toList :+ email.title).filter(_.nonEmpty).mkString("\n")
+    val header = (email.label.toList :+ email.title).map(print).filter(_.nonEmpty).mkString("\n")
     val body = print(Spacing.resolve(email.body))
     val footer = Option(print(Spacing.resolve(email.footer))).filter(_.nonEmpty).map(value => s"---\n\n$value")
     (List(header, body) ++ footer).filter(_.nonEmpty).mkString("\n\n")

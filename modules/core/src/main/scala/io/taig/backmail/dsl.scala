@@ -1,15 +1,19 @@
 package io.taig.backmail
 
 object dsl:
+  /** The title, the summary and the label are each one value, so a secret one is masked whole by `DebugPrinter` */
   def message(
-      title: String,
-      summary: Option[String] = None,
-      label: Option[String] = None,
+      title: Value,
+      summary: Option[Value] = None,
+      label: Option[Value] = None,
       footer: List[Template] = Nil
-  )(body: Template*): Message = Message(title, summary, body = body.toList, label = label, footer = footer)
-
-  def message(title: String, summary: String)(body: Template*): Message =
-    message(title, summary = Some(summary))(body*)
+  )(body: Template*): Message = Message(
+    title = List(title),
+    summary = summary.map(List(_)),
+    body = body.toList,
+    label = label.map(List(_)),
+    footer = footer
+  )
 
   object alert:
     def apply(
@@ -89,15 +93,9 @@ object dsl:
 
   object gutter:
     val large: Template.Block.Gutter = Template.Block.Gutter.Large
-    def large(enabled: Boolean): Template.Block.Gutter = if enabled then large else none
-
     val medium: Template.Block.Gutter = Template.Block.Gutter.Medium
-    def medium(enabled: Boolean): Template.Block.Gutter = if enabled then medium else none
-
     val none: Template.Block.Gutter = Template.Block.Gutter.None
-
     val small: Template.Block.Gutter = Template.Block.Gutter.Small
-    def small(enabled: Boolean): Template.Block.Gutter = if enabled then small else none
 
   def plain(value: String): Value = Value.Plain(value)
   def secret(value: String): Value = Value.Secret(value)

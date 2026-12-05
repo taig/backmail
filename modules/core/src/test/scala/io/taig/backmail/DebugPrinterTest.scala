@@ -51,7 +51,7 @@ final class DebugPrinterTest extends FunSuite:
         |
         |---
         |
-        |Sent to ****************""".stripMargin
+        |Sent to ******""".stripMargin
 
     assertEquals(obtained = DebugPrinter.print(sample), expected)
 
@@ -80,16 +80,32 @@ final class DebugPrinterTest extends FunSuite:
     )
 
     val expected =
-      """Email: ****************
+      """Email: ******
         |
-        |- Token ***
+        |- Token ******
         |
-        |****
+        |******
         |> Call me at
-        |> ********
+        |> ******
         |
         |---
         |
-        |Sent to ****""".stripMargin
+        |Sent to ******""".stripMargin
 
     assertEquals(obtained = DebugPrinter.print(sample), expected)
+
+  test("print masks a secret title and label"):
+    val sample = message(title = secret("Your code is 123456"), label = Some(secret("Jane")))(paragraph("Body"))
+
+    val expected =
+      """******
+        |******
+        |
+        |Body""".stripMargin
+
+    assertEquals(obtained = DebugPrinter.print(sample), expected)
+
+  test("print masks every secret the same, whatever its length"):
+    val sample =
+      message(title = "")(text(secret(""), plain(" "), secret("1"), plain(" "), secret("a much longer secret")))
+    assertEquals(obtained = DebugPrinter.print(sample), "****** ****** ******")

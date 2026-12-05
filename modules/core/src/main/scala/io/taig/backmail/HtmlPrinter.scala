@@ -13,9 +13,9 @@ import io.taig.backmail.Template.Inline
 abstract class HtmlPrinter extends Printer:
   final override def print(email: Message): String =
     page(
-      escape(email.title),
-      email.summary.map(escape),
-      email.label.map(escape),
+      printValues(email.title),
+      email.summary.map(printValues),
+      email.label.map(printValues),
       printTemplates(Spacing.resolve(email.body)),
       Option.when(email.footer.nonEmpty)(printTemplates(Spacing.resolve(email.footer)))
     )

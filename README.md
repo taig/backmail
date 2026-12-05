@@ -40,7 +40,7 @@ val myMessage = message(
 )
 ```
 
-The `label` is a short line shown above the title, and the `footer` holds the templates that belong under the main content, such as why the recipient got the email. Both are optional.
+The `label` is a short line shown above the title, and the `footer` holds the templates that belong under the main content, such as why the recipient got the email. Both are optional, and so is the `summary`, the preview text an inbox shows next to the title. The title, the summary and the label are values, so one that contains a code or an address can be marked secret, `title = secret("Your code is 123456")`, and the debug printer masks it.
 
 ### Elements
 
@@ -96,7 +96,7 @@ You receive this email because you signed up.
 
 ### Print as debug message
 
-Print the email as a plaintext message with hidden secret values so it is safe to log.
+Print the email as a plaintext message with hidden secret values so it is safe to log. Every secret becomes `******`, whatever its length, so the log tells neither a secret nor how long it is.
 
 ```scala
 import io.taig.backmail.*
