@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.1
+
+_2026-12-05_
+
+- **Plain text reads like a hand-written text email**  
+  `PlaintextPrinter` and `DebugPrinter` underline the title with `=` (at most
+  48 characters), indent a code by four spaces on a line of its own under its
+  caption, end a quote's and a button's label with a colon and print the
+  button's link on the line below, and start the footer under a `--` line
+  instead of a `---` rule. Definitions, lists, notes, dividers and headlines
+  print as before.
+
 ## 0.4.0
 
 _2026-12-05_
