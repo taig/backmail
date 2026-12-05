@@ -8,27 +8,27 @@ import munit.FunSuite
 
 final class HtmlPrinterTest extends FunSuite:
   object TestPrinter extends HtmlPrinter:
-    override protected def page(title: String, summary: Option[String], content: String): String =
+    override def page(title: String, summary: Option[String], content: String): String =
       s"<title>$title</title>${summary.fold("")(value => s"<summary>$value</summary>")}<body>$content</body>"
 
-    override protected def alert(variant: Alert.Variant, gutter: Gutter, content: String): String =
+    override def alert(variant: Alert.Variant, gutter: Gutter, content: String): String =
       s"""<alert variant="$variant" gutter="$gutter">$content</alert>"""
 
-    override protected def button(href: String, gutter: Gutter, content: String): String =
+    override def button(href: String, gutter: Gutter, content: String): String =
       s"""<button href="$href" gutter="$gutter">$content</button>"""
 
-    override protected def headline(level: Headline.Level, gutter: Gutter, content: String): String =
+    override def headline(level: Headline.Level, gutter: Gutter, content: String): String =
       s"""<h$level gutter="$gutter">$content</h$level>"""
 
-    override protected def paragraph(gutter: Gutter, content: String): String =
+    override def paragraph(gutter: Gutter, content: String): String =
       s"""<p gutter="$gutter">$content</p>"""
 
-    override protected def section(gutter: Gutter, content: String): String =
+    override def section(gutter: Gutter, content: String): String =
       s"""<section gutter="$gutter">$content</section>"""
 
-    override protected def link(href: String, content: String): String = s"""<a href="$href">$content</a>"""
+    override def link(href: String, content: String): String = s"""<a href="$href">$content</a>"""
 
-    override protected def text(content: String): String = s"<span>$content</span>"
+    override def text(content: String): String = s"<span>$content</span>"
 
   test("print"):
     val sample = message(title = "Subject", summary = "Summary")(
