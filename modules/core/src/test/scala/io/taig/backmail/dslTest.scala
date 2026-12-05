@@ -23,3 +23,11 @@ final class dslTest extends FunSuite:
     assert(compileErrors("""paragraph(paragraph("Inner"))""").contains("Template.Block"))
     assert(compileErrors("""headline()(section(text("Inner")))""").contains("Template.Block"))
     assert(compileErrors("""button(href)(paragraph("Confirm"))""").contains("Template.Block"))
+
+  test("message takes a string, a value or a list of values for its title"):
+    assertEquals(obtained = message(title = "Hello")().title, expected = List(plain("Hello")))
+    assertEquals(obtained = message(title = secret("Hello"))().title, expected = List(secret("Hello")))
+    assertEquals(
+      obtained = message(title = List(plain("Code "), secret("123")))().title,
+      expected = List(plain("Code "), secret("123"))
+    )

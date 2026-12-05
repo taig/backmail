@@ -1,17 +1,17 @@
 package io.taig.backmail
 
 object dsl:
-  /** The title, the summary and the label are each one value, so a secret one is masked whole by `DebugPrinter` */
+  /** The title, the summary and the label each take a string, a value, or a list of plain and secret values */
   def message(
-      title: Value,
-      summary: Option[Value] = None,
-      label: Option[Value] = None,
+      title: List[Value],
+      summary: Option[List[Value]] = None,
+      label: Option[List[Value]] = None,
       footer: List[Template] = Nil
   )(body: Template*): Message = Message(
-    title = List(title),
-    summary = summary.map(List(_)),
+    title = title,
+    summary = summary,
     body = body.toList,
-    label = label.map(List(_)),
+    label = label,
     footer = footer
   )
 
@@ -34,10 +34,10 @@ object dsl:
   ): Template.Block = Template.Block(gutter, Template.Block.Element.Button(href, children.toList))
 
   /** A code, secret unless it is marked `plain`, so that `DebugPrinter` masks it */
-  def code(caption: Value, gutter: Template.Block.Gutter = gutter.medium, plain: Boolean = false)(
+  def code(caption: List[Value], gutter: Template.Block.Gutter = gutter.medium, plain: Boolean = false)(
       value: String
   ): Template.Block =
-    val element = Template.Block.Element.Code(List(caption), if plain then Value.Plain(value) else Value.Secret(value))
+    val element = Template.Block.Element.Code(caption, if plain then Value.Plain(value) else Value.Secret(value))
     Template.Block(gutter, element)
 
   object definitions:
@@ -46,8 +46,8 @@ object dsl:
     ): Template.Block = Template.Block(gutter, Template.Block.Element.Definitions(items.toList))
     def apply(items: Template.Block.Element.Definitions.Item*): Template.Block = definitions()(items*)
 
-  def definition(label: Value)(value: Value*): Template.Block.Element.Definitions.Item =
-    Template.Block.Element.Definitions.Item(label = List(label), value = value.toList)
+  def definition(label: List[Value])(value: Value*): Template.Block.Element.Definitions.Item =
+    Template.Block.Element.Definitions.Item(label = label, value = value.toList)
 
   def divider(gutter: Template.Block.Gutter = gutter.medium): Template.Block =
     Template.Block(gutter, Template.Block.Element.Divider)
@@ -77,8 +77,8 @@ object dsl:
       val default: Template.Block.Element.Paragraph.Variant = Template.Block.Element.Paragraph.Variant.Default
       val note: Template.Block.Element.Paragraph.Variant = Template.Block.Element.Paragraph.Variant.Note
 
-  def quote(label: Value, gutter: Template.Block.Gutter = gutter.medium)(text: Value*): Template.Block =
-    Template.Block(gutter, Template.Block.Element.Quote(label = List(label), text = text.toList))
+  def quote(label: List[Value], gutter: Template.Block.Gutter = gutter.medium)(text: Value*): Template.Block =
+    Template.Block(gutter, Template.Block.Element.Quote(label = label, text = text.toList))
 
   object section:
     def apply(gutter: Template.Block.Gutter = gutter.large)(children: Template*): Template.Block =
@@ -106,3 +106,7 @@ object dsl:
   implicit def stringToValue(value: String): Value = plain(value)
   implicit def valueToTemplate(value: Value): Template.Inline = text(value)
   implicit def stringToTemplate(value: String): Template.Inline = stringToValue.andThen(valueToTemplate).apply(value)
+
+  /** Lets a string or a single value stand where a list of values goes, such as a title or a caption */
+  implicit def valueToValues(value: Value): List[Value] = List(value)
+  implicit def stringToValues(value: String): List[Value] = List(plain(value))

@@ -113,6 +113,11 @@ final class HtmlPrinterTest extends FunSuite:
     val expected = s"<title>$escaped</title><summary>$escaped</summary><label>$escaped</label><body></body>"
     assertEquals(obtained = TestPrinter.print(sample), expected)
 
+  test("print hands a title of plain and secret values to the page, escaped"):
+    val sample = message(title = List(plain(unescaped), secret(unescaped)))()
+    val expected = s"<title>$escaped$escaped</title><body></body>"
+    assertEquals(obtained = TestPrinter.print(sample), expected)
+
   test("print escapes plain and secret values in the footer"):
     val sample = message(title = "", footer = List(text(plain(unescaped), secret(unescaped))))()
     val expected = s"<title></title><body></body><footer><span>$escaped$escaped</span></footer>"

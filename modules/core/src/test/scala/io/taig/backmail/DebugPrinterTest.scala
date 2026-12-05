@@ -109,3 +109,27 @@ final class DebugPrinterTest extends FunSuite:
     val sample =
       message(title = "")(text(secret(""), plain(" "), secret("1"), plain(" "), secret("a much longer secret")))
     assertEquals(obtained = DebugPrinter.print(sample), "****** ****** ******")
+
+  test("print masks only the secret part of a title, a label, a caption and a definition"):
+    val sample = message(
+      title = List(plain("Your code is "), secret("123456")),
+      label = Some(List(plain("For "), secret("Jane")))
+    )(
+      code(caption = List(plain("Sent to "), secret("jane@example.com")))("123456"),
+      definitions(definition(List(plain("Token for "), secret("Jane")))(plain("hidden"))),
+      quote(label = List(secret("Jane"), plain(" wrote")))("Hello")
+    )
+
+    val expected =
+      """For ******
+        |Your code is ******
+        |
+        |Sent to ******
+        |******
+        |
+        |Token for ******: hidden
+        |
+        |****** wrote
+        |> Hello""".stripMargin
+
+    assertEquals(obtained = DebugPrinter.print(sample), expected)
