@@ -82,7 +82,50 @@ Now this is where things get interesting:
 
 1. Start by picking an HTML email templating generator of your choice (e.g. [Maizzle](https://maizzle.com) (recommended) or [Bootstrap Email](https://bootstrapemail.com))
 2. Create a template that includes a headline, a button and paragraphs of text
-3. Use the generated HTML to implement your own `HtmlPrinter`
+3. Use the generated HTML to implement a printer on top of `HtmlPrinter`
+
+`HtmlPrinter` walks the message and escapes its values, in text as well as in attributes such as `href`. Your printer supplies the page around the content and the markup of each element. Everything it receives can be placed into your HTML as it is, so don't escape it again. Secrets are printed in full. Note that an `href` is escaped, but its URL scheme is not checked.
+
+```scala
+import io.taig.backmail.*
+import io.taig.backmail.Template.Block.Element.Alert
+import io.taig.backmail.Template.Block.Element.Headline
+import io.taig.backmail.Template.Block.Gutter
+
+object MyHtmlPrinter extends HtmlPrinter:
+  override protected def page(title: String, summary: Option[String], content: String): String =
+    val preview = summary.fold("")(value => s"""<div style="display: none">$value</div>""")
+    s"""<!doctype html><html><head><meta charset="utf-8"><title>$title</title></head><body>$preview$content</body></html>"""
+
+  override protected def alert(variant: Alert.Variant, gutter: Gutter, content: String): String =
+    s"""<div class="alert-${variant.toString.toLowerCase}" style="${margin(gutter)}">$content</div>"""
+
+  override protected def button(href: String, gutter: Gutter, content: String): String =
+    s"""<div style="${margin(gutter)}"><a class="button" href="$href">$content</a></div>"""
+
+  override protected def headline(level: Headline.Level, gutter: Gutter, content: String): String =
+    s"""<h$level style="${margin(gutter)}">$content</h$level>"""
+
+  override protected def paragraph(gutter: Gutter, content: String): String =
+    s"""<p style="${margin(gutter)}">$content</p>"""
+
+  override protected def section(gutter: Gutter, content: String): String =
+    s"""<div style="${margin(gutter)}">$content</div>"""
+
+  override protected def link(href: String, content: String): String = s"""<a href="$href">$content</a>"""
+
+  override protected def text(content: String): String = content
+
+  private def margin(gutter: Gutter): String = gutter match
+    case Gutter.None   => "margin: 0"
+    case Gutter.Small  => "margin: 0 0 8px"
+    case Gutter.Medium => "margin: 0 0 16px"
+    case Gutter.Large  => "margin: 0 0 32px"
+
+MyHtmlPrinter.print(myMessage)
+```
+
+If you need full control over the output, you can still extend `Printer` and write one from scratch.
 
 ## Disclaimer
 
