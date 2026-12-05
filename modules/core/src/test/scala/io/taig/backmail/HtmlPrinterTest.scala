@@ -8,8 +8,18 @@ import munit.FunSuite
 
 final class HtmlPrinterTest extends FunSuite:
   object TestPrinter extends HtmlPrinter:
-    override def page(title: String, summary: Option[String], content: String): String =
-      s"<title>$title</title>${summary.fold("")(value => s"<summary>$value</summary>")}<body>$content</body>"
+    override def page(
+        title: String,
+        summary: Option[String],
+        label: Option[String],
+        content: String,
+        footer: Option[String]
+    ): String =
+      s"<title>$title</title>" +
+        summary.fold("")(value => s"<summary>$value</summary>") +
+        label.fold("")(value => s"<label>$value</label>") +
+        s"<body>$content</body>" +
+        footer.fold("")(value => s"<footer>$value</footer>")
 
     override def alert(variant: Alert.Variant, gutter: Gutter, content: String): String =
       s"""<alert variant="$variant" gutter="$gutter">$content</alert>"""
@@ -56,13 +66,33 @@ final class HtmlPrinterTest extends FunSuite:
 
     assertEquals(obtained = TestPrinter.print(sample), expected)
 
+  test("print hands the label and the footer to the page"):
+    val sample = message(
+      title = "Subject",
+      label = Some("Invitation"),
+      footer = List(paragraph(gutter = gutter.none)(text("Why you got this email")))
+    )(text("Body"))
+
+    val expected =
+      "<title>Subject</title>" +
+        "<label>Invitation</label>" +
+        "<body><span>Body</span></body>" +
+        """<footer><p gutter="None"><span>Why you got this email</span></p></footer>"""
+
+    assertEquals(obtained = TestPrinter.print(sample), expected)
+
   val unescaped = """<a b="c">&'"""
 
   val escaped = "&lt;a b=&quot;c&quot;&gt;&amp;&#39;"
 
-  test("print escapes the title and the summary"):
-    val sample = message(title = unescaped, summary = unescaped)()
-    val expected = s"<title>$escaped</title><summary>$escaped</summary><body></body>"
+  test("print escapes the title, the summary and the label"):
+    val sample = message(title = unescaped, summary = Some(unescaped), label = Some(unescaped))()
+    val expected = s"<title>$escaped</title><summary>$escaped</summary><label>$escaped</label><body></body>"
+    assertEquals(obtained = TestPrinter.print(sample), expected)
+
+  test("print escapes plain and secret values in the footer"):
+    val sample = message(title = "", footer = List(text(plain(unescaped), secret(unescaped))))()
+    val expected = s"<title></title><body></body><footer><span>$escaped$escaped</span></footer>"
     assertEquals(obtained = TestPrinter.print(sample), expected)
 
   test("print escapes plain and secret values in text"):

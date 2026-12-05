@@ -7,7 +7,15 @@ import io.taig.backmail.Template.Inline.Element
 import scala.annotation.targetName
 
 abstract class StringPrinter extends Printer:
-  override def print(email: Message): String = email.body.map(print).mkString
+  /** The label and the title, then the body, then the footer, set apart by a rule */
+  override def print(email: Message): String =
+    val header = (email.label.toList :+ email.title).filter(_.nonEmpty).mkString("\n")
+    val body = stripTrailingGutter(print(email.body))
+    val footer = Option(stripTrailingGutter(print(email.footer))).filter(_.nonEmpty).map(value => s"---\n\n$value")
+    (List(header, body) ++ footer).filter(_.nonEmpty).mkString("\n\n")
+
+  /** Drops the line breaks that the gutter of the last template leaves at the end */
+  final def stripTrailingGutter(value: String): String = value.substring(0, value.lastIndexWhere(_ != '\n') + 1)
 
   final def print(template: Template): String = template match
     case Block(children, gutter, element) => print(element, gutter, children)
@@ -19,10 +27,10 @@ abstract class StringPrinter extends Printer:
         s"""***
            |${print(children)}
            |***""".stripMargin
-      case Template.Block.Element.Button(href) => s"${print(children)}: ${print(href)}"
-      case Template.Block.Element.Headline(_)  => print(children)
-      case Template.Block.Element.Paragraph    => print(children)
-      case Template.Block.Element.Section      => print(children)
+      case Template.Block.Element.Button(href)    => s"${print(children)}: ${print(href)}"
+      case Template.Block.Element.Headline(level) => s"${"#" * level} ${print(children)}"
+      case Template.Block.Element.Paragraph       => print(children)
+      case Template.Block.Element.Section         => print(children)
 
     tag + print(gutter)
 

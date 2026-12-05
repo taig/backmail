@@ -4,7 +4,7 @@ import io.taig.backmail.dsl.*
 import munit.FunSuite
 
 final class PlaintextPrinterTest extends FunSuite:
-  val sample = message(title = "Title")(
+  val sample = message(title = "Subject")(
     section(
       headline(text("Title")),
       paragraph(plain("Plaintext"), plain(" "), secret("Secret")),
@@ -19,7 +19,9 @@ final class PlaintextPrinterTest extends FunSuite:
 
   test("print"):
     val expected =
-      """Title
+      """Subject
+        |
+        |# Title
         |
         |Plaintext Secret
         |
@@ -33,3 +35,57 @@ final class PlaintextPrinterTest extends FunSuite:
         |***""".stripMargin
 
     assertEquals(obtained = PlaintextPrinter.print(sample), expected)
+
+  test("print marks the level of a headline"):
+    val sample = message(title = "")(
+      headline(level = 1)("One"),
+      headline(level = 2)("Two"),
+      headline(level = 3)("Three"),
+      headline(level = 4)("Four"),
+      headline(level = 5)("Five"),
+      headline(gutter = gutter.none, level = 6)("Six")
+    )
+
+    val expected =
+      """# One
+        |
+        |## Two
+        |
+        |### Three
+        |
+        |#### Four
+        |
+        |##### Five
+        |
+        |###### Six""".stripMargin
+
+    assertEquals(obtained = PlaintextPrinter.print(sample), expected)
+
+  test("print puts the label above the title"):
+    val sample = message(title = "Subject", label = Some("Invitation"))(text("Body"))
+
+    val expected =
+      """Invitation
+        |Subject
+        |
+        |Body""".stripMargin
+
+    assertEquals(obtained = PlaintextPrinter.print(sample), expected)
+
+  test("print sets the footer apart from the body"):
+    val sample = message(title = "Subject", footer = List(paragraph("Why you got this email")))(section("Body"))
+
+    val expected =
+      """Subject
+        |
+        |Body
+        |
+        |---
+        |
+        |Why you got this email""".stripMargin
+
+    assertEquals(obtained = PlaintextPrinter.print(sample), expected)
+
+  test("print starts with the footer when there is nothing above it"):
+    val sample = message(title = "", footer = List(text("Why you got this email")))()
+    assertEquals(obtained = PlaintextPrinter.print(sample), "---\n\nWhy you got this email")
