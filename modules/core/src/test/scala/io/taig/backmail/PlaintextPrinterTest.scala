@@ -175,10 +175,6 @@ final class PlaintextPrinterTest extends FunSuite:
 
     assertEquals(obtained = PlaintextPrinter.print(sample), expected)
 
-  test("print keeps the gutter of the last child out of a button"):
-    val sample = message(title = "")(button(href = attr("https://example.com"))(paragraph("Confirm")))
-    assertEquals(obtained = PlaintextPrinter.print(sample), "Confirm: https://example.com")
-
   test("print starts the next block on a new line when there is no gutter"):
     val sample = message(title = "")(paragraph(gutter = gutter.none)("One"), paragraph("Two"))
     assertEquals(obtained = PlaintextPrinter.print(sample), "One\nTwo")

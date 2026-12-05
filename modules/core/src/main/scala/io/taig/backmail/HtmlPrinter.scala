@@ -71,22 +71,20 @@ abstract class HtmlPrinter extends Printer:
   final def printTemplates(templates: List[Template]): String = templates.map(printTemplate).mkString
 
   final def printTemplate(template: Template): String = template match
-    case Block(children, gutter, element) =>
-      def content = printTemplates(children)
-
+    case Block(gutter, element) =>
       element match
-        case Block.Element.Alert(variant)       => alert(variant, gutter, content)
-        case Block.Element.Button(href)         => button(printValues(href.toList), gutter, content)
-        case Block.Element.Code(caption, value) => code(printValues(caption), gutter, printValue(value))
-        case Block.Element.Definitions(items)   =>
+        case Block.Element.Alert(variant, children) => alert(variant, gutter, printTemplates(children))
+        case Block.Element.Button(href, children) => button(printValues(href.toList), gutter, printTemplates(children))
+        case Block.Element.Code(caption, value)   => code(printValues(caption), gutter, printValue(value))
+        case Block.Element.Definitions(items)     =>
           definitions(gutter, items.map(item => (printValues(item.label), printValues(item.value))))
-        case Block.Element.Divider            => divider(gutter)
-        case Block.Element.Headline(level)    => headline(level, gutter, content)
-        case Block.Element.List               => list(gutter, children.map(printTemplate))
-        case Block.Element.Paragraph(variant) => paragraph(variant, gutter, content)
-        case Block.Element.Quote(label, text) =>
+        case Block.Element.Divider                      => divider(gutter)
+        case Block.Element.Headline(level, children)    => headline(level, gutter, printTemplates(children))
+        case Block.Element.List(items)                  => list(gutter, items.map(printTemplate))
+        case Block.Element.Paragraph(variant, children) => paragraph(variant, gutter, printTemplates(children))
+        case Block.Element.Quote(label, text)           =>
           quote(printValues(label), gutter, printValues(text).replaceAll("\r\n|\r|\n", "<br>"))
-        case Block.Element.Section => section(gutter, content)
+        case Block.Element.Section(children) => section(gutter, printTemplates(children))
     case Inline(children, element) =>
       val content = printValues(children)
 

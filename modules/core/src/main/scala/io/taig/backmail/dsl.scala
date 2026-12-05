@@ -11,20 +11,12 @@ object dsl:
   def message(title: String, summary: String)(body: Template*): Message =
     message(title, summary = Some(summary))(body*)
 
-  def block(
-      element: Template.Block.Element,
-      gutter: Template.Block.Gutter = gutter.none
-  )(children: Template*): Template.Block = Template.Block(children = children.toList, gutter, element)
-
-  def inline(element: Template.Inline.Element)(children: Value*): Template.Inline =
-    Template.Inline(children = children.toList, element)
-
   object alert:
     def apply(
         gutter: Template.Block.Gutter = gutter.none,
         variant: Template.Block.Element.Alert.Variant = alert.variant.info
     )(children: Template*): Template.Block =
-      block(element = Template.Block.Element.Alert(variant), gutter)(children*)
+      Template.Block(gutter, Template.Block.Element.Alert(variant, children.toList))
 
     def apply(children: Template*): Template.Block = alert()(children*)
 
@@ -33,65 +25,66 @@ object dsl:
       val error: Template.Block.Element.Alert.Variant = Template.Block.Element.Alert.Variant.Error
       val warning: Template.Block.Element.Alert.Variant = Template.Block.Element.Alert.Variant.Warning
 
-  def button(href: Attribute, gutter: Template.Block.Gutter = gutter.none)(children: Template*): Template.Block =
-    block(element = Template.Block.Element.Button(href), gutter)(children*)
+  def button(href: Attribute, gutter: Template.Block.Gutter = gutter.none)(
+      children: Template.Inline*
+  ): Template.Block = Template.Block(gutter, Template.Block.Element.Button(href, children.toList))
 
   /** A code, secret unless it is marked `plain`, so that `DebugPrinter` masks it */
   def code(caption: Value, gutter: Template.Block.Gutter = gutter.medium, plain: Boolean = false)(
       value: String
   ): Template.Block =
     val element = Template.Block.Element.Code(List(caption), if plain then Value.Plain(value) else Value.Secret(value))
-    block(element, gutter)()
+    Template.Block(gutter, element)
 
   object definitions:
     def apply(gutter: Template.Block.Gutter = gutter.medium)(
         items: Template.Block.Element.Definitions.Item*
-    ): Template.Block = block(element = Template.Block.Element.Definitions(items.toList), gutter)()
+    ): Template.Block = Template.Block(gutter, Template.Block.Element.Definitions(items.toList))
     def apply(items: Template.Block.Element.Definitions.Item*): Template.Block = definitions()(items*)
 
   def definition(label: Value)(value: Value*): Template.Block.Element.Definitions.Item =
     Template.Block.Element.Definitions.Item(label = List(label), value = value.toList)
 
   def divider(gutter: Template.Block.Gutter = gutter.medium): Template.Block =
-    block(element = Template.Block.Element.Divider, gutter)()
+    Template.Block(gutter, Template.Block.Element.Divider)
 
   def headline(gutter: Template.Block.Gutter = gutter.medium, level: Template.Block.Element.Headline.Level = 1)(
-      children: Template*
-  ): Template.Block = block(element = Template.Block.Element.Headline(level), gutter)(children*)
-  def headline(children: Template*): Template.Block = headline()(children*)
+      children: Template.Inline*
+  ): Template.Block = Template.Block(gutter, Template.Block.Element.Headline(level, children.toList))
+  def headline(children: Template.Inline*): Template.Block = headline()(children*)
 
   def link(href: Attribute)(children: Value*): Template.Inline =
-    `inline`(Template.Inline.Element.Link(href = href))(children*)
+    Template.Inline(children.toList, Template.Inline.Element.Link(href = href))
 
   object list:
     def apply(gutter: Template.Block.Gutter = gutter.medium)(items: Template*): Template.Block =
-      block(element = Template.Block.Element.List, gutter)(items*)
+      Template.Block(gutter, Template.Block.Element.List(items.toList))
     def apply(items: Template*): Template.Block = list()(items*)
 
   object paragraph:
     def apply(
         gutter: Template.Block.Gutter = gutter.medium,
         variant: Template.Block.Element.Paragraph.Variant = paragraph.variant.default
-    )(children: Template*): Template.Block =
-      block(element = Template.Block.Element.Paragraph(variant), gutter)(children*)
-    def apply(children: Template*): Template.Block = paragraph()(children*)
+    )(children: Template.Inline*): Template.Block =
+      Template.Block(gutter, Template.Block.Element.Paragraph(variant, children.toList))
+    def apply(children: Template.Inline*): Template.Block = paragraph()(children*)
 
     object variant:
       val default: Template.Block.Element.Paragraph.Variant = Template.Block.Element.Paragraph.Variant.Default
       val note: Template.Block.Element.Paragraph.Variant = Template.Block.Element.Paragraph.Variant.Note
 
   def quote(label: Value, gutter: Template.Block.Gutter = gutter.medium)(text: Value*): Template.Block =
-    block(element = Template.Block.Element.Quote(label = List(label), text = text.toList), gutter)()
+    Template.Block(gutter, Template.Block.Element.Quote(label = List(label), text = text.toList))
 
   object section:
     def apply(gutter: Template.Block.Gutter = gutter.large)(children: Template*): Template.Block =
-      block(element = Template.Block.Element.Section, gutter)(children*)
+      Template.Block(gutter, Template.Block.Element.Section(children.toList))
     def apply(children: Template*): Template.Block = section()(children*)
 
-  def strong(values: Value*): Template.Inline = `inline`(element = Template.Inline.Element.Strong)(values*)
+  def strong(values: Value*): Template.Inline = Template.Inline(values.toList, Template.Inline.Element.Strong)
   def strong(value: String): Template.Inline = strong(Value.Plain(value))
 
-  def text(values: Value*): Template.Inline = `inline`(element = Template.Inline.Element.Text)(values*)
+  def text(values: Value*): Template.Inline = Template.Inline(values.toList, Template.Inline.Element.Text)
   def text(value: String): Template.Inline = text(Value.Plain(value))
 
   object gutter:
