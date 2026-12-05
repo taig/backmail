@@ -1,6 +1,6 @@
 # Backmail
 
-[![backmail Scala version support](https://index.scala-lang.org/taig/backmail/backmail/latest.svg)](https://index.scala-lang.org/taig/backmail/backmail)
+[![backmail-core Scala version support](https://index.scala-lang.org/taig/backmail/backmail-core/latest.svg)](https://index.scala-lang.org/taig/backmail/backmail-core)
 
 > Email templating utilities
 
