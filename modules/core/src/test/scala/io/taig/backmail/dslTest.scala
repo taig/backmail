@@ -31,3 +31,7 @@ final class dslTest extends FunSuite:
       obtained = message(title = List(plain("Code "), secret("123")))().title,
       expected = List(plain("Code "), secret("123"))
     )
+
+  test("a string or a value converts only where a builder takes it"):
+    assert(compileErrors("""val values: List[Value] = "Hello"""").nonEmpty)
+    assert(compileErrors("""val template: Template = secret("Hello")""").nonEmpty)
