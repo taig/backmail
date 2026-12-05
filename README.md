@@ -40,7 +40,7 @@ val myMessage = message(
 )
 ```
 
-The `label` is a short line shown above the title, and the `footer` holds the templates that belong under the main content, such as why the recipient got the email. Both are optional.
+The `label` is a short line shown above the title, and the `footer` holds the templates that belong under the main content, such as why the recipient got the email. Both are optional, and so is the `summary`, the preview text an inbox shows next to the title. The title, the summary and the label are values, so one that contains a code or an address can be marked secret, `title = secret("Your code is 123456")`, and the debug printer masks it.
 
 ### Elements
 

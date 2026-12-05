@@ -93,3 +93,14 @@ final class DebugPrinterTest extends FunSuite:
         |Sent to ****""".stripMargin
 
     assertEquals(obtained = DebugPrinter.print(sample), expected)
+
+  test("print masks a secret title and label"):
+    val sample = message(title = secret("Your code is 123456"), label = Some(secret("Jane")))(paragraph("Body"))
+
+    val expected =
+      """****
+        |*******************
+        |
+        |Body""".stripMargin
+
+    assertEquals(obtained = DebugPrinter.print(sample), expected)

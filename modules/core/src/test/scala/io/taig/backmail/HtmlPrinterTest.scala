@@ -58,7 +58,7 @@ final class HtmlPrinterTest extends FunSuite:
     override def text(content: String): String = s"<span>$content</span>"
 
   test("print"):
-    val sample = message(title = "Subject", summary = "Summary")(
+    val sample = message(title = "Subject", summary = Some("Summary"))(
       section(
         headline(level = 2)(text("Title")),
         paragraph(plain("Plaintext"), plain(" "), secret("Secret")),
@@ -104,6 +104,11 @@ final class HtmlPrinterTest extends FunSuite:
 
   test("print escapes the title, the summary and the label"):
     val sample = message(title = unescaped, summary = Some(unescaped), label = Some(unescaped))()
+    val expected = s"<title>$escaped</title><summary>$escaped</summary><label>$escaped</label><body></body>"
+    assertEquals(obtained = TestPrinter.print(sample), expected)
+
+  test("print hands a secret title, summary and label to the page in full, escaped"):
+    val sample = message(title = secret(unescaped), summary = Some(secret(unescaped)), label = Some(secret(unescaped)))()
     val expected = s"<title>$escaped</title><summary>$escaped</summary><label>$escaped</label><body></body>"
     assertEquals(obtained = TestPrinter.print(sample), expected)
 
