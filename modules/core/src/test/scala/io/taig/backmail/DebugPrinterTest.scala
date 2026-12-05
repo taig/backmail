@@ -54,3 +54,42 @@ final class DebugPrinterTest extends FunSuite:
         |Sent to ****************""".stripMargin
 
     assertEquals(obtained = DebugPrinter.print(sample), expected)
+
+  test("print masks a code unless it is marked plain"):
+    val sample = message(title = "")(
+      code(caption = "Your code")("123456"),
+      code(caption = "Your order", plain = true)("A-42")
+    )
+
+    val expected =
+      """Your code
+        |******
+        |
+        |Your order
+        |A-42""".stripMargin
+
+    assertEquals(obtained = DebugPrinter.print(sample), expected)
+
+  test("print masks secrets in definitions, lists, quotes, notes and strong text"):
+    val sample = message(title = "")(
+      definitions(definition("Email")(secret("jane@example.com"))),
+      list(text(plain("Token "), secret("abc"))),
+      quote(label = secret("Jane"))(plain("Call me at\n"), secret("555-0100")),
+      divider(),
+      paragraph(variant = paragraph.variant.note)(plain("Sent to "), strong(secret("Jane")))
+    )
+
+    val expected =
+      """Email: ****************
+        |
+        |- Token ***
+        |
+        |****
+        |> Call me at
+        |> ********
+        |
+        |---
+        |
+        |Sent to ****""".stripMargin
+
+    assertEquals(obtained = DebugPrinter.print(sample), expected)

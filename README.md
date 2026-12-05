@@ -35,11 +35,32 @@ val myMessage = message(
   paragraph(gutter = gutter.small)(text("Lorem ipsum dolor sit amet.")),
   paragraph(text("Lorem ipsum dolor sit amet.")),
   button(href = attr(plain("?token="), secret("foobar")), gutter = gutter.medium)(text("Confirm email")),
+  code(caption = "Or enter this code")("123456"),
   paragraph(text("Lorem ipsum dolor sit amet."))
 )
 ```
 
 The `label` is a short line shown above the title, and the `footer` holds the templates that belong under the main content, such as why the recipient got the email. Both are optional.
+
+### Elements
+
+| Element | DSL | Plaintext |
+|---|---|---|
+| Alert | `alert(variant = alert.variant.warning)(text("…"))` | between two `***` lines |
+| Button | `button(href = attr("https://…"))(text("Confirm"))` | `Confirm: https://…` |
+| Code | `code(caption = "Your code")("123456")` | the caption, then the code on a line of its own |
+| Definitions | `definitions(definition("Requested by")("Jane Doe"))` | `Requested by: Jane Doe` lines |
+| Divider | `divider()` | `---` |
+| Headline | `headline(level = 2)(text("…"))` | `## …`, one `#` per level |
+| List | `list(text("One"), text("Two"))` | `- One` lines |
+| Paragraph | `paragraph(text("…"))`, or `paragraph(variant = paragraph.variant.note)(…)` for a smaller, secondary one | the text |
+| Quote | `quote(label = "Jane Doe wrote")("Hello,\nthank you!")` | the label, then each line as `> …` |
+| Section | `section(…)` | its children |
+| Link | `link(href = attr("https://…"))("Open")` | `Open (https://…)` |
+| Strong | `strong("important")` | the text |
+| Text | `text("…")` | the text |
+
+All block elements take a `gutter`, the space below them. A code is secret, so the debug printer masks it, unless it is marked plain with `code(caption = "Your order", plain = true)("A-42")`. A quote keeps its line breaks.
 
 ### Print as plaintext
 
@@ -60,6 +81,9 @@ Lorem ipsum dolor sit amet.
 Lorem ipsum dolor sit amet.
 
 Confirm email: ?token=foobar
+
+Or enter this code
+123456
 
 Lorem ipsum dolor sit amet.
 
@@ -88,6 +112,9 @@ Lorem ipsum dolor sit amet.
 
 Confirm email: ?token=******
 
+Or enter this code
+******
+
 Lorem ipsum dolor sit amet.
 
 ---
@@ -100,15 +127,16 @@ You receive this email because you signed up.
 Now this is where things get interesting:
 
 1. Start by picking an HTML email templating generator of your choice (e.g. [Maizzle](https://maizzle.com) (recommended) or [Bootstrap Email](https://bootstrapemail.com))
-2. Create a template that includes a headline, a button and paragraphs of text
+2. Create a template that includes each element you use, such as a headline, a button and paragraphs of text
 3. Use the generated HTML to implement a printer on top of `HtmlPrinter`
 
-`HtmlPrinter` walks the message and escapes its values, in text as well as in attributes such as `href`. Your printer supplies the page around the content and the markup of each element. The page receives the label and the footer as well, and `footer` is `None` when the message has none. Everything it receives can be placed into your HTML as it is, so don't escape it again. Secrets are printed in full. Note that an `href` is escaped, but its URL scheme is not checked.
+`HtmlPrinter` walks the message and escapes its values, in text as well as in attributes such as `href`. Your printer supplies the page around the content and the markup of each element. A list hands you the HTML of each item, definitions the label and the value of each, and a quote its text with its line breaks replaced by `<br>`. The page receives the label and the footer as well, and `footer` is `None` when the message has none. Everything it receives can be placed into your HTML as it is, so don't escape it again. Secrets are printed in full. Note that an `href` is escaped, but its URL scheme is not checked.
 
 ```scala
 import io.taig.backmail.*
 import io.taig.backmail.Template.Block.Element.Alert
 import io.taig.backmail.Template.Block.Element.Headline
+import io.taig.backmail.Template.Block.Element.Paragraph
 import io.taig.backmail.Template.Block.Gutter
 
 object MyHtmlPrinter extends HtmlPrinter:
@@ -130,16 +158,33 @@ object MyHtmlPrinter extends HtmlPrinter:
   override def button(href: String, gutter: Gutter, content: String): String =
     s"""<div style="${margin(gutter)}"><a class="button" href="$href">$content</a></div>"""
 
+  override def code(caption: String, gutter: Gutter, value: String): String =
+    s"""<div style="${margin(gutter)}"><p>$caption</p><p class="code">$value</p></div>"""
+
+  override def definitions(gutter: Gutter, items: List[(String, String)]): String =
+    val rows = items.map((label, value) => s"<dt>$label</dt><dd>$value</dd>").mkString
+    s"""<dl style="${margin(gutter)}">$rows</dl>"""
+
+  override def divider(gutter: Gutter): String = s"""<hr style="${margin(gutter)}">"""
+
   override def headline(level: Headline.Level, gutter: Gutter, content: String): String =
     s"""<h$level style="${margin(gutter)}">$content</h$level>"""
 
-  override def paragraph(gutter: Gutter, content: String): String =
-    s"""<p style="${margin(gutter)}">$content</p>"""
+  override def list(gutter: Gutter, items: List[String]): String =
+    s"""<ul style="${margin(gutter)}">${items.map(item => s"<li>$item</li>").mkString}</ul>"""
+
+  override def paragraph(variant: Paragraph.Variant, gutter: Gutter, content: String): String =
+    s"""<p class="${variant.toString.toLowerCase}" style="${margin(gutter)}">$content</p>"""
+
+  override def quote(label: String, gutter: Gutter, text: String): String =
+    s"""<div style="${margin(gutter)}"><p>$label</p><blockquote>$text</blockquote></div>"""
 
   override def section(gutter: Gutter, content: String): String =
     s"""<div style="${margin(gutter)}">$content</div>"""
 
   override def link(href: String, content: String): String = s"""<a href="$href">$content</a>"""
+
+  override def strong(content: String): String = s"<strong>$content</strong>"
 
   override def text(content: String): String = content
 
