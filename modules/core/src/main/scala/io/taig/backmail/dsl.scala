@@ -89,15 +89,9 @@ object dsl:
 
   object gutter:
     val large: Template.Block.Gutter = Template.Block.Gutter.Large
-    def large(enabled: Boolean): Template.Block.Gutter = if enabled then large else none
-
     val medium: Template.Block.Gutter = Template.Block.Gutter.Medium
-    def medium(enabled: Boolean): Template.Block.Gutter = if enabled then medium else none
-
     val none: Template.Block.Gutter = Template.Block.Gutter.None
-
     val small: Template.Block.Gutter = Template.Block.Gutter.Small
-    def small(enabled: Boolean): Template.Block.Gutter = if enabled then small else none
 
   def plain(value: String): Value = Value.Plain(value)
   def secret(value: String): Value = Value.Secret(value)
