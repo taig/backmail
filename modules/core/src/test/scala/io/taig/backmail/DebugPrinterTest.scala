@@ -20,6 +20,7 @@ final class DebugPrinterTest extends FunSuite:
   test("print"):
     val expected =
       """Subject
+        |=======
         |
         |# Title
         |
@@ -27,7 +28,8 @@ final class DebugPrinterTest extends FunSuite:
         |
         |Lorem ipusm dolar sit amet. Hyperlink (?token=******)
         |
-        |Confirm email: ?token=******
+        |Confirm email:
+        |?token=******
         |
         |
         |***
@@ -46,11 +48,11 @@ final class DebugPrinterTest extends FunSuite:
     val expected =
       """Invitation
         |Subject
+        |=======
         |
         |Body
         |
-        |---
-        |
+        |--
         |Sent to ******""".stripMargin
 
     assertEquals(obtained = DebugPrinter.print(sample), expected)
@@ -62,11 +64,13 @@ final class DebugPrinterTest extends FunSuite:
     )
 
     val expected =
-      """Your code
-        |******
+      """Your code:
         |
-        |Your order
-        |A-42""".stripMargin
+        |    ******
+        |
+        |Your order:
+        |
+        |    A-42""".stripMargin
 
     assertEquals(obtained = DebugPrinter.print(sample), expected)
 
@@ -84,7 +88,7 @@ final class DebugPrinterTest extends FunSuite:
         |
         |- Token ******
         |
-        |******
+        |******:
         |> Call me at
         |> ******
         |
@@ -94,12 +98,13 @@ final class DebugPrinterTest extends FunSuite:
 
     assertEquals(obtained = DebugPrinter.print(sample), expected)
 
-  test("print masks a secret title and label"):
+  test("print masks a secret title and label, and underlines the mask"):
     val sample = message(title = secret("Your code is 123456"), label = Some(secret("Jane")))(paragraph("Body"))
 
     val expected =
       """******
         |******
+        |======
         |
         |Body""".stripMargin
 
@@ -123,13 +128,15 @@ final class DebugPrinterTest extends FunSuite:
     val expected =
       """For ******
         |Your code is ******
+        |===================
         |
-        |Sent to ******
-        |******
+        |Sent to ******:
+        |
+        |    ******
         |
         |Token for ******: hidden
         |
-        |****** wrote
+        |****** wrote:
         |> Hello""".stripMargin
 
     assertEquals(obtained = DebugPrinter.print(sample), expected)
