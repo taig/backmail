@@ -1,10 +1,5 @@
 import sbtcrossproject.CrossProject
 
-val Version = new {
-  val MUnit = "1.3.6"
-  val Scala = "3.3.9"
-}
-
 def module(identifier: Option[String]): CrossProject = {
   CrossProject(identifier.getOrElse("root"), file(identifier.fold(".")("modules/" + _)))(JVMPlatform, JSPlatform)
     .crossType(CrossType.Pure)
@@ -18,12 +13,12 @@ def module(identifier: Option[String]): CrossProject = {
 
 inThisBuild(
   Def.settings(
-    developers := List(Developer("taig", "Niklas Klein", "mail@taig.io", url("https://taig.io/"))),
+    developers := List(Developer("taig", "Niklas Klein", "mail@taig.io", uri("https://taig.io/"))),
     dynverVTagPrefix := false,
-    homepage := Some(url("https://github.com/taig/backmail/")),
-    licenses := List("MIT" -> url("https://raw.githubusercontent.com/taig/backmail/main/LICENSE")),
+    homepage := Some(uri("https://github.com/taig/backmail/")),
+    licenses := List("MIT" -> uri("https://raw.githubusercontent.com/taig/backmail/main/LICENSE")),
     organization := "io.taig",
-    organizationHomepage := Some(url("https://taig.io/")),
+    organizationHomepage := Some(uri("https://taig.io/")),
     scalaVersion := Version.Scala,
     versionScheme := Some("early-semver")
   )
@@ -46,6 +41,6 @@ lazy val root = module(identifier = None)
 lazy val core = module(identifier = Some("core"))
   .settings(
     libraryDependencies ++=
-      "org.scalameta" %%% "munit" % Version.MUnit % "test" ::
+      "org.scalameta" %% "munit" % Version.MUnit % "test" ::
         Nil
   )
