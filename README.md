@@ -47,14 +47,14 @@ The `label` is a short line shown above the title, and the `footer` holds the te
 | Element | DSL | Plaintext |
 |---|---|---|
 | Alert | `alert(variant = alert.variant.warning)(text("…"))` | between two `***` lines |
-| Button | `button(href = attr("https://…"))(text("Confirm"))` | `Confirm: https://…` |
-| Code | `code(caption = "Your code")("123456")` | the caption, then the code on a line of its own |
+| Button | `button(href = attr("https://…"))(text("Confirm"))` | `Confirm:`, then the link on a line of its own |
+| Code | `code(caption = "Your code")("123456")` | `Your code:`, then the code indented on a line of its own |
 | Definitions | `definitions(definition("Requested by")("Jane Doe"))` | `Requested by: Jane Doe` lines |
 | Divider | `divider()` | `---` |
 | Headline | `headline(level = 2)(text("…"))` | `## …`, one `#` per level |
 | List | `list(text("One"), text("Two"))` | `- One` lines |
 | Paragraph | `paragraph(text("…"))`, or `paragraph(variant = paragraph.variant.note)(…)` for a smaller, secondary one | the text |
-| Quote | `quote(label = "Jane Doe wrote")("Hello,\nthank you!")` | the label, then each line as `> …` |
+| Quote | `quote(label = "Jane Doe wrote")("Hello,\nthank you!")` | `Jane Doe wrote:`, then each line as `> …` |
 | Section | `section(…)` | its children |
 | Link | `link(href = attr("https://…"))("Open")` | `Open (https://…)` |
 | Strong | `strong("important")` | the text |
@@ -66,7 +66,7 @@ All block elements take a `gutter`, the space between them and whatever follows 
 
 ### Print as plaintext
 
-An HTML email should always have a plaintext fallback. This printer is intended to provide this email variant. It prints the label and the title, then the body, then the footer below a rule. Headlines are marked with one `#` per level.
+An HTML email should always have a plaintext fallback. This printer is intended to provide this email variant. It prints the label and the title, underlined with `=`, then the body, then the footer below a `--` line. Headlines are marked with one `#` per level.
 
 ```scala
 import io.taig.backmail.*
@@ -74,6 +74,7 @@ PlaintextPrinter.print(myMessage)
 
 val res0: String = Welcome
 Confirm your email
+==================
 
 # Almost there
 
@@ -82,15 +83,16 @@ Plaintext Secret
 Lorem ipsum dolor sit amet.
 Lorem ipsum dolor sit amet.
 
-Confirm email: ?token=foobar
+Confirm email:
+?token=foobar
 
-Or enter this code
-123456
+Or enter this code:
+
+    123456
 
 Lorem ipsum dolor sit amet.
 
----
-
+--
 You receive this email because you signed up.
 ```
 
@@ -104,6 +106,7 @@ DebugPrinter.print(myMessage)
 
 val res1: String = Welcome
 Confirm your email
+==================
 
 # Almost there
 
@@ -112,15 +115,16 @@ Plaintext ******
 Lorem ipsum dolor sit amet.
 Lorem ipsum dolor sit amet.
 
-Confirm email: ?token=******
+Confirm email:
+?token=******
 
-Or enter this code
-******
+Or enter this code:
+
+    ******
 
 Lorem ipsum dolor sit amet.
 
----
-
+--
 You receive this email because you signed up.
 ```
 
