@@ -27,12 +27,11 @@ import io.taig.backmail.dsl.*
 
 val myMessage = message(title = "Title")(
   headline(text("Title")),
-  block(text(plain("Plaintext"), plain(" "), secret("Secret"))),
-  block(paragraph = false)(text("Lorem ipusm dolar sit amet."), linebreak, text("Lorem ipusm dolar sit amet.")),
-  space,
-  button(href = attr(plain("?token="), secret("foobar")))(text("Confirm email")),
-  space,
-  block(paragraph = false)(text("Lorem ipusm dolar sit amet."))
+  paragraph(text(plain("Plaintext"), plain(" "), secret("Secret"))),
+  paragraph(gutter = gutter.small)(text("Lorem ipsum dolor sit amet.")),
+  paragraph(text("Lorem ipsum dolor sit amet.")),
+  button(href = attr(plain("?token="), secret("foobar")), gutter = gutter.medium)(text("Confirm email")),
+  paragraph(text("Lorem ipsum dolor sit amet."))
 )
 ```
 
@@ -48,12 +47,12 @@ val res0: String = Title
 
 Plaintext Secret
 
-Lorem ipusm dolar sit amet.
-Lorem ipusm dolar sit amet.
+Lorem ipsum dolor sit amet.
+Lorem ipsum dolor sit amet.
 
 Confirm email: ?token=foobar
 
-Lorem ipusm dolar sit amet.
+Lorem ipsum dolor sit amet.
 ```
 
 ### Print as debug message
@@ -68,12 +67,12 @@ val res1: String = Title
 
 Plaintext ******
 
-Lorem ipusm dolar sit amet.
-Lorem ipusm dolar sit amet.
+Lorem ipsum dolor sit amet.
+Lorem ipsum dolor sit amet.
 
 Confirm email: ?token=******
 
-Lorem ipusm dolar sit amet.
+Lorem ipsum dolor sit amet.
 ```
 
 ### Print as HTML
