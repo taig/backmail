@@ -89,3 +89,84 @@ final class PlaintextPrinterTest extends FunSuite:
   test("print starts with the footer when there is nothing above it"):
     val sample = message(title = "", footer = List(text("Why you got this email")))()
     assertEquals(obtained = PlaintextPrinter.print(sample), "---\n\nWhy you got this email")
+
+  test("print prints strong text as it is"):
+    val sample = message(title = "")(paragraph("Please ", strong("do not"), " reply"))
+    assertEquals(obtained = PlaintextPrinter.print(sample), "Please do not reply")
+
+  test("print prints a note like a paragraph"):
+    val sample = message(title = "")(paragraph(variant = paragraph.variant.note)("Note"), paragraph("Paragraph"))
+    assertEquals(obtained = PlaintextPrinter.print(sample), "Note\n\nParagraph")
+
+  test("print prints a divider as a rule"):
+    val sample = message(title = "")(paragraph("Above"), divider(), paragraph("Below"))
+    assertEquals(obtained = PlaintextPrinter.print(sample), "Above\n\n---\n\nBelow")
+
+  test("print prints a list as - lines"):
+    val sample = message(title = "")(
+      list(text("One"), paragraph("Two"), text("Three\nand a half")),
+      paragraph("Below")
+    )
+
+    val expected =
+      """- One
+        |- Two
+        |- Three
+        |  and a half
+        |
+        |Below""".stripMargin
+
+    assertEquals(obtained = PlaintextPrinter.print(sample), expected)
+
+  test("print prints definitions as label: value lines"):
+    val sample = message(title = "")(
+      definitions(definition("Requested by")("Jane Doe"), definition("Email")(plain("jane"), secret("@example.com"))),
+      paragraph("Below")
+    )
+
+    val expected =
+      """Requested by: Jane Doe
+        |Email: jane@example.com
+        |
+        |Below""".stripMargin
+
+    assertEquals(obtained = PlaintextPrinter.print(sample), expected)
+
+  test("print prints the lines of a quote under its label"):
+    val sample = message(title = "")(
+      quote(label = "Jane Doe wrote")("First line\r\nsecond line\n\nafter a blank line"),
+      paragraph("Below")
+    )
+
+    val expected =
+      """Jane Doe wrote
+        |> First line
+        |> second line
+        |>
+        |> after a blank line
+        |
+        |Below""".stripMargin
+
+    assertEquals(obtained = PlaintextPrinter.print(sample), expected)
+
+  test("print prints a code on a line of its own, under its caption"):
+    val sample = message(title = "")(code(caption = "Your code")("123456"), paragraph("Below"))
+
+    val expected =
+      """Your code
+        |123456
+        |
+        |Below""".stripMargin
+
+    assertEquals(obtained = PlaintextPrinter.print(sample), expected)
+
+  test("print leaves the blank lines of a list item empty"):
+    val sample = message(title = "")(list(section(paragraph("First"), paragraph("Second")), text("Next")))
+
+    val expected =
+      """- First
+        |
+        |  Second
+        |- Next""".stripMargin
+
+    assertEquals(obtained = PlaintextPrinter.print(sample), expected)

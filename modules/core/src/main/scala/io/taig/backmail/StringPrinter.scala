@@ -27,15 +27,26 @@ abstract class StringPrinter extends Printer:
         s"""***
            |${print(children)}
            |***""".stripMargin
-      case Template.Block.Element.Button(href)    => s"${print(children)}: ${print(href)}"
+      case Template.Block.Element.Button(href)         => s"${print(children)}: ${print(href)}"
+      case Template.Block.Element.Code(caption, value) =>
+        (print(caption) :: print(value) :: Nil).filter(_.nonEmpty).mkString("\n")
+      case Template.Block.Element.Definitions(items) =>
+        items.map(item => s"${print(item.label)}: ${print(item.value)}").mkString("\n")
+      case Template.Block.Element.Divider         => "---"
       case Template.Block.Element.Headline(level) => s"${"#" * level} ${print(children)}"
-      case Template.Block.Element.Paragraph       => print(children)
-      case Template.Block.Element.Section         => print(children)
+      case Template.Block.Element.List            =>
+        children.map(child => "- " + stripTrailingGutter(print(child)).replaceAll("\n(?=.)", "\n  ")).mkString("\n")
+      case Template.Block.Element.Paragraph(_)       => print(children)
+      case Template.Block.Element.Quote(label, text) =>
+        val lines = print(text).split("\r\n|\r|\n", -1).toList.map(line => if line.isEmpty then ">" else s"> $line")
+        (print(label) :: lines).filter(_.nonEmpty).mkString("\n")
+      case Template.Block.Element.Section => print(children)
 
     tag + print(gutter)
 
   final def print(element: Template.Inline.Element, children: List[Value]): String = element match
     case Element.Link(href) => s"${print(children)} (${print(href)})"
+    case Element.Strong     => print(children)
     case Element.Text       => print(children)
 
   final def print(gutter: Template.Block.Gutter): String = gutter match

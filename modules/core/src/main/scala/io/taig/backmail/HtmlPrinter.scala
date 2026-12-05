@@ -36,13 +36,34 @@ abstract class HtmlPrinter extends Printer:
 
   def button(href: String, gutter: Block.Gutter, content: String): String
 
+  def code(caption: String, gutter: Block.Gutter, value: String): String
+
+  /** @param items
+    *   the label and the value of each definition
+    */
+  def definitions(gutter: Block.Gutter, items: List[(String, String)]): String
+
+  def divider(gutter: Block.Gutter): String
+
   def headline(level: Block.Element.Headline.Level, gutter: Block.Gutter, content: String): String
 
-  def paragraph(gutter: Block.Gutter, content: String): String
+  /** @param items
+    *   the HTML of each item
+    */
+  def list(gutter: Block.Gutter, items: List[String]): String
+
+  def paragraph(variant: Block.Element.Paragraph.Variant, gutter: Block.Gutter, content: String): String
+
+  /** @param text
+    *   the quoted text, its line breaks replaced by `<br>`
+    */
+  def quote(label: String, gutter: Block.Gutter, text: String): String
 
   def section(gutter: Block.Gutter, content: String): String
 
   def link(href: String, content: String): String
+
+  def strong(content: String): String
 
   def text(content: String): String
 
@@ -50,19 +71,27 @@ abstract class HtmlPrinter extends Printer:
 
   final def printTemplate(template: Template): String = template match
     case Block(children, gutter, element) =>
-      val content = printTemplates(children)
+      def content = printTemplates(children)
 
       element match
-        case Block.Element.Alert(variant)  => alert(variant, gutter, content)
-        case Block.Element.Button(href)    => button(printValues(href.toList), gutter, content)
-        case Block.Element.Headline(level) => headline(level, gutter, content)
-        case Block.Element.Paragraph       => paragraph(gutter, content)
-        case Block.Element.Section         => section(gutter, content)
+        case Block.Element.Alert(variant)       => alert(variant, gutter, content)
+        case Block.Element.Button(href)         => button(printValues(href.toList), gutter, content)
+        case Block.Element.Code(caption, value) => code(printValues(caption), gutter, printValue(value))
+        case Block.Element.Definitions(items)   =>
+          definitions(gutter, items.map(item => (printValues(item.label), printValues(item.value))))
+        case Block.Element.Divider            => divider(gutter)
+        case Block.Element.Headline(level)    => headline(level, gutter, content)
+        case Block.Element.List               => list(gutter, children.map(printTemplate))
+        case Block.Element.Paragraph(variant) => paragraph(variant, gutter, content)
+        case Block.Element.Quote(label, text) =>
+          quote(printValues(label), gutter, printValues(text).replaceAll("\r\n|\r|\n", "<br>"))
+        case Block.Element.Section => section(gutter, content)
     case Inline(children, element) =>
       val content = printValues(children)
 
       element match
         case Inline.Element.Link(href) => link(printValues(href.toList), content)
+        case Inline.Element.Strong     => strong(content)
         case Inline.Element.Text       => text(content)
 
   final def printValues(values: List[Value]): String = values.map(printValue).mkString
