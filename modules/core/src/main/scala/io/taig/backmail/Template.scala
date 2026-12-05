@@ -13,8 +13,19 @@ object Template:
     enum Element:
       case Alert(variant: Template.Block.Element.Alert.Variant)
       case Button(href: Attribute)
+
+      /** A value to be typed or copied, such as a one-time code */
+      case Code(caption: scala.List[Value], value: Value)
+      case Definitions(items: scala.List[Template.Block.Element.Definitions.Item])
+      case Divider
       case Headline(level: Template.Block.Element.Headline.Level)
-      case Paragraph
+
+      /** Its children are the items */
+      case List
+      case Paragraph(variant: Template.Block.Element.Paragraph.Variant)
+
+      /** A text quoted as written, its line breaks kept */
+      case Quote(label: scala.List[Value], text: scala.List[Value])
       case Section
 
     object Element:
@@ -24,8 +35,18 @@ object Template:
           case Info
           case Warning
 
+      object Definitions:
+        final case class Item(label: scala.List[Value], value: scala.List[Value])
+
       object Headline:
         type Level = 1 | 2 | 3 | 4 | 5 | 6
+
+      object Paragraph:
+        enum Variant:
+          case Default
+
+          /** A smaller paragraph, for secondary information */
+          case Note
 
     enum Gutter:
       case Large
@@ -38,4 +59,5 @@ object Template:
   object Inline:
     enum Element:
       case Link(href: Attribute)
+      case Strong
       case Text
