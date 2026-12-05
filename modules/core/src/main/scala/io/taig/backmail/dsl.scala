@@ -1,8 +1,12 @@
 package io.taig.backmail
 
 object dsl:
-  def message(title: String, summary: Option[String] = None)(body: Template*): Message =
-    Message(title, summary, body = body.toList)
+  def message(
+      title: String,
+      summary: Option[String] = None,
+      label: Option[String] = None,
+      footer: List[Template] = Nil
+  )(body: Template*): Message = Message(title, summary, body = body.toList, label = label, footer = footer)
 
   def message(title: String, summary: String)(body: Template*): Message =
     message(title, summary = Some(summary))(body*)

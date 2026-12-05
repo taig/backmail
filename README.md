@@ -25,8 +25,12 @@ This library provides data structures to describe emails. The provided printers 
 ```scala
 import io.taig.backmail.dsl.*
 
-val myMessage = message(title = "Title")(
-  headline(text("Title")),
+val myMessage = message(
+  title = "Confirm your email",
+  label = Some("Welcome"),
+  footer = List(paragraph(text("You receive this email because you signed up.")))
+)(
+  headline(text("Almost there")),
   paragraph(text(plain("Plaintext"), plain(" "), secret("Secret"))),
   paragraph(gutter = gutter.small)(text("Lorem ipsum dolor sit amet.")),
   paragraph(text("Lorem ipsum dolor sit amet.")),
@@ -35,15 +39,20 @@ val myMessage = message(title = "Title")(
 )
 ```
 
+The `label` is a short line shown above the title, and the `footer` holds the templates that belong under the main content, such as why the recipient got the email. Both are optional.
+
 ### Print as plaintext
 
-An HTML email should always have a plaintext fallback. This printer is intended to provide this email variant.
+An HTML email should always have a plaintext fallback. This printer is intended to provide this email variant. It prints the label and the title, then the body, then the footer below a rule. Headlines are marked with one `#` per level.
 
 ```scala
 import io.taig.backmail.*
 PlaintextPrinter.print(myMessage)
 
-val res0: String = Title
+val res0: String = Welcome
+Confirm your email
+
+# Almost there
 
 Plaintext Secret
 
@@ -53,6 +62,10 @@ Lorem ipsum dolor sit amet.
 Confirm email: ?token=foobar
 
 Lorem ipsum dolor sit amet.
+
+---
+
+You receive this email because you signed up.
 ```
 
 ### Print as debug message
@@ -63,7 +76,10 @@ Print the email as a plaintext message with hidden secret values so it is safe t
 import io.taig.backmail.*
 DebugPrinter.print(myMessage)
 
-val res1: String = Title
+val res1: String = Welcome
+Confirm your email
+
+# Almost there
 
 Plaintext ******
 
@@ -73,6 +89,10 @@ Lorem ipsum dolor sit amet.
 Confirm email: ?token=******
 
 Lorem ipsum dolor sit amet.
+
+---
+
+You receive this email because you signed up.
 ```
 
 ### Print as HTML
@@ -83,7 +103,7 @@ Now this is where things get interesting:
 2. Create a template that includes a headline, a button and paragraphs of text
 3. Use the generated HTML to implement a printer on top of `HtmlPrinter`
 
-`HtmlPrinter` walks the message and escapes its values, in text as well as in attributes such as `href`. Your printer supplies the page around the content and the markup of each element. Everything it receives can be placed into your HTML as it is, so don't escape it again. Secrets are printed in full. Note that an `href` is escaped, but its URL scheme is not checked.
+`HtmlPrinter` walks the message and escapes its values, in text as well as in attributes such as `href`. Your printer supplies the page around the content and the markup of each element. The page receives the label and the footer as well, and `footer` is `None` when the message has none. Everything it receives can be placed into your HTML as it is, so don't escape it again. Secrets are printed in full. Note that an `href` is escaped, but its URL scheme is not checked.
 
 ```scala
 import io.taig.backmail.*
@@ -92,9 +112,17 @@ import io.taig.backmail.Template.Block.Element.Headline
 import io.taig.backmail.Template.Block.Gutter
 
 object MyHtmlPrinter extends HtmlPrinter:
-  override def page(title: String, summary: Option[String], content: String): String =
+  override def page(
+      title: String,
+      summary: Option[String],
+      label: Option[String],
+      content: String,
+      footer: Option[String]
+  ): String =
     val preview = summary.fold("")(value => s"""<div style="display: none">$value</div>""")
-    s"""<!doctype html><html><head><meta charset="utf-8"><title>$title</title></head><body>$preview$content</body></html>"""
+    val labelHtml = label.fold("")(value => s"""<p class="label">$value</p>""")
+    val footerHtml = footer.fold("")(value => s"""<footer>$value</footer>""")
+    s"""<!doctype html><html><head><meta charset="utf-8"><title>$title</title></head><body>$preview$labelHtml<h1>$title</h1>$content$footerHtml</body></html>"""
 
   override def alert(variant: Alert.Variant, gutter: Gutter, content: String): String =
     s"""<div class="alert-${variant.toString.toLowerCase}" style="${margin(gutter)}">$content</div>"""

@@ -11,9 +11,26 @@ import io.taig.backmail.Template.Inline
   */
 abstract class HtmlPrinter extends Printer:
   final override def print(email: Message): String =
-    page(escape(email.title), email.summary.map(escape), printTemplates(email.body))
+    page(
+      escape(email.title),
+      email.summary.map(escape),
+      email.label.map(escape),
+      printTemplates(email.body),
+      Option.when(email.footer.nonEmpty)(printTemplates(email.footer))
+    )
 
-  def page(title: String, summary: Option[String], content: String): String
+  /** @param label
+    *   a short line to show above the title
+    * @param footer
+    *   the HTML of the templates that belong under the content, if there are any
+    */
+  def page(
+      title: String,
+      summary: Option[String],
+      label: Option[String],
+      content: String,
+      footer: Option[String]
+  ): String
 
   def alert(variant: Block.Element.Alert.Variant, gutter: Block.Gutter, content: String): String
 
