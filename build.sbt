@@ -30,13 +30,19 @@ lazy val root = module(identifier = None)
   .settings(
     blowoutGenerators ++= {
       val workflows = file(".github") / "workflows"
-      BlowoutYamlGenerator.lzy(workflows / "main.yml", GitHubActionsGenerator.main) ::
-        BlowoutYamlGenerator.lzy(workflows / "pull-request.yml", GitHubActionsGenerator.pullRequest) ::
-        BlowoutYamlGenerator.lzy(workflows / "tag.yml", GitHubActionsGenerator.tag) ::
+
+      BlowoutYamlGenerator.lzy(workflows / "main.yml", GithubActionsGenerator.main(Version.Java)) ::
+        BlowoutYamlGenerator.lzy(workflows / "pull-request.yml", GithubActionsGenerator.pullRequest(Version.Java)) ::
+        BlowoutYamlGenerator.lzy(workflows / "tag.yml", GithubActionsGenerator.tag(Version.Java)) ::
         Nil
     }
   )
-  .aggregate(core)
+  .aggregate(modules *)
+
+/** Every module that cross builds: what there is to test, once per platform. */
+lazy val modules: List[CrossProject] = List(
+  core
+)
 
 lazy val core = module(identifier = Some("core"))
   .settings(
@@ -44,3 +50,8 @@ lazy val core = module(identifier = Some("core"))
       "org.scalameta" %% "munit" % Version.MUnit % "test" ::
         Nil
   )
+
+// One CI job per platform. `testFull` because `test` in sbt 2 is testQuick and would report most of this as nothing to
+// run.
+addCommandAlias("testJVM", modules.map(_.jvm.id + "/testFull").mkString("; "))
+addCommandAlias("testJS", modules.map(_.js.id + "/testFull").mkString("; "))
