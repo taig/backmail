@@ -20,9 +20,12 @@ object Spacing:
     *   whether nothing follows the template in its container, so that it gets no gutter
     */
   def resolve(template: Template, last: Boolean): Template = template match
-    case block @ Block(children, gutter, element) =>
-      val resolved = element match
-        case Block.Element.List => children.map(resolve(_, last = true))
-        case _                  => resolve(children)
-      block.copy(children = resolved, gutter = if last then Block.Gutter.None else gutter)
-    case inline: Template.Inline => inline
+    case Block(gutter, element)    => Block(if last then Block.Gutter.None else gutter, resolve(element))
+    case template: Template.Inline => template
+
+  /** Resolves the templates an element contains, each of its containers on its own */
+  def resolve(element: Block.Element): Block.Element = element match
+    case Block.Element.Alert(variant, children) => Block.Element.Alert(variant, resolve(children))
+    case Block.Element.List(items)              => Block.Element.List(items.map(resolve(_, last = true)))
+    case Block.Element.Section(children)        => Block.Element.Section(resolve(children))
+    case element                                => element

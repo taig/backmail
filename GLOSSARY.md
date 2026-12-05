@@ -32,6 +32,10 @@ A Value the debug printer masks, such as a token or a one-time code.
 
 ### Layout
 
+**Container**:
+Where Templates sit side by side: the body or the footer of a Message, the children of an Alert or a Section, or the items of a List. Spacing resolves the Gutters of each Container on its own.
+_Avoid_: Parent, wrapper
+
 **Gutter**:
 The space between a Block and the next Template beside it in the same container. The last Template in a container has none.
 _Avoid_: Margin, space below

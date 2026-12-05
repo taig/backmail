@@ -3,30 +3,24 @@ package io.taig.backmail
 sealed abstract class Template extends Product with Serializable
 
 object Template:
-  final case class Block(
-      children: List[Template],
-      gutter: Template.Block.Gutter,
-      element: Template.Block.Element
-  ) extends Template
+  final case class Block(gutter: Template.Block.Gutter, element: Template.Block.Element) extends Template
 
   object Block:
     enum Element:
-      case Alert(variant: Template.Block.Element.Alert.Variant)
-      case Button(href: Attribute)
+      case Alert(variant: Template.Block.Element.Alert.Variant, children: scala.List[Template])
+      case Button(href: Attribute, children: scala.List[Template.Inline])
 
       /** A value to be typed or copied, such as a one-time code */
       case Code(caption: scala.List[Value], value: Value)
       case Definitions(items: scala.List[Template.Block.Element.Definitions.Item])
       case Divider
-      case Headline(level: Template.Block.Element.Headline.Level)
-
-      /** Its children are the items */
-      case List
-      case Paragraph(variant: Template.Block.Element.Paragraph.Variant)
+      case Headline(level: Template.Block.Element.Headline.Level, children: scala.List[Template.Inline])
+      case List(items: scala.List[Template])
+      case Paragraph(variant: Template.Block.Element.Paragraph.Variant, children: scala.List[Template.Inline])
 
       /** A text quoted as written, its line breaks kept */
       case Quote(label: scala.List[Value], text: scala.List[Value])
-      case Section
+      case Section(children: scala.List[Template])
 
     object Element:
       object Alert:

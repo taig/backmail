@@ -60,6 +60,8 @@ The `label` is a short line shown above the title, and the `footer` holds the te
 | Strong | `strong("important")` | the text |
 | Text | `text("…")` | the text |
 
+An alert, a section and each item of a list hold any templates, blocks included. A paragraph, a headline and a button hold inline templates only (text, strong text and links), so a block inside one of them does not compile. Codes, definitions, dividers and quotes hold no templates.
+
 All block elements take a `gutter`, the space between them and whatever follows them in the same container. The last element of a container has none, so the container's own gutter takes over, and neither do the items of a list. In plaintext, every block starts and ends its own line, and a gutter of `none` is a line break. A code is secret, so the debug printer masks it, unless it is marked plain with `code(caption = "Your order", plain = true)("A-42")`. A quote keeps its line breaks.
 
 ### Print as plaintext

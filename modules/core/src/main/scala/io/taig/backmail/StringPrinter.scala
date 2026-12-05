@@ -15,28 +15,28 @@ abstract class StringPrinter extends Printer:
     (List(header, body) ++ footer).filter(_.nonEmpty).mkString("\n\n")
 
   final def print(template: Template): String = template match
-    case Block(children, _, element) => print(element, children)
-    case Inline(children, element)   => print(element, children)
+    case Block(_, element)         => print(element)
+    case Inline(children, element) => print(element, children)
 
-  final def print(element: Template.Block.Element, children: List[Template]): String = element match
-    case Template.Block.Element.Alert(_) =>
+  final def print(element: Template.Block.Element): String = element match
+    case Template.Block.Element.Alert(_, children) =>
       s"""***
          |${print(children)}
          |***""".stripMargin
-    case Template.Block.Element.Button(href)         => s"${print(children)}: ${print(href)}"
-    case Template.Block.Element.Code(caption, value) =>
+    case Template.Block.Element.Button(href, children) => s"${print(children)}: ${print(href)}"
+    case Template.Block.Element.Code(caption, value)   =>
       (print(caption) :: print(value) :: Nil).filter(_.nonEmpty).mkString("\n")
     case Template.Block.Element.Definitions(items) =>
       items.map(item => s"${print(item.label)}: ${print(item.value)}").mkString("\n")
-    case Template.Block.Element.Divider         => "---"
-    case Template.Block.Element.Headline(level) => s"${"#" * level} ${print(children)}"
-    case Template.Block.Element.List            =>
-      children.map(child => "- " + print(child).replaceAll("\n(?=.)", "\n  ")).mkString("\n")
-    case Template.Block.Element.Paragraph(_)       => print(children)
-    case Template.Block.Element.Quote(label, text) =>
+    case Template.Block.Element.Divider                   => "---"
+    case Template.Block.Element.Headline(level, children) => s"${"#" * level} ${print(children)}"
+    case Template.Block.Element.List(items)               =>
+      items.map(item => "- " + print(item).replaceAll("\n(?=.)", "\n  ")).mkString("\n")
+    case Template.Block.Element.Paragraph(_, children) => print(children)
+    case Template.Block.Element.Quote(label, text)     =>
       val lines = print(text).split("\r\n|\r|\n", -1).toList.map(line => if line.isEmpty then ">" else s"> $line")
       (print(label) :: lines).filter(_.nonEmpty).mkString("\n")
-    case Template.Block.Element.Section => print(children)
+    case Template.Block.Element.Section(children) => print(children)
 
   final def print(element: Template.Inline.Element, children: List[Value]): String = element match
     case Element.Link(href) => s"${print(children)} (${print(href)})"
@@ -45,9 +45,9 @@ abstract class StringPrinter extends Printer:
 
   /** What goes between two templates of the same container: inline templates flow, a block has a line of its own */
   final def separator(template: Template, next: Template): String = (template, next) match
-    case (Block(_, gutter, _), _) => print(gutter)
-    case (_: Inline, _: Block)    => "\n"
-    case (_: Inline, _: Inline)   => ""
+    case (Block(gutter, _), _)  => print(gutter)
+    case (_: Inline, _: Block)  => "\n"
+    case (_: Inline, _: Inline) => ""
 
   final def print(gutter: Template.Block.Gutter): String = gutter match
     case Template.Block.Gutter.None   => "\n"
